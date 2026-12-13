@@ -19,6 +19,7 @@ test("returns the topic and a non-empty draft", async () => {
 });
 
 for (const marker of ["timeout", "error", "bad-json", "bad-topic", "empty-draft"]) {
+  // Лимит теста оставляет запас сверх 300 мс, но меньше задержки имитатора (1200 мс).
   test(`routes [${marker}] to manual review without a draft`, { timeout: 950 }, async () => {
     const result = await triage(JSON.stringify({ text: `[${marker}]` }));
     assert.deepEqual(result, { status: "manual_review", topic: null, draft: null });

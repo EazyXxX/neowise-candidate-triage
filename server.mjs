@@ -22,6 +22,7 @@ const server = createServer(async (request, response) => {
     const chunks = [];
     for await (const chunk of request) chunks.push(chunk);
     const result = await triage(Buffer.concat(chunks).toString("utf8"));
+    // Ручной разбор — штатный результат обработки заявки, поэтому возвращаем 200.
     json(response, result.status === "invalid_input" ? 400 : 200, result);
   } catch {
     json(response, 500, { status: "server_error" });

@@ -24,6 +24,7 @@ export async function triage(body) {
   if (!topics.has(result?.topic) || typeof result.draft !== "string" || !result.draft.trim()) {
     return manualReview;
   }
+  // Явно выбираем поля, чтобы ответ модели не мог перезаписать статус ready.
   return {
     status: "ready",
     topic: result.topic,

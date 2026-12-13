@@ -8,14 +8,17 @@
     body { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; }
     textarea { box-sizing: border-box; display: block; width: 100%; margin: .5rem 0; padding: .5rem; font: inherit; }
     button { padding: .4rem .8rem; font: inherit; }
-    pre { white-space: pre-wrap; }
+    #message-error { color: #b42318; font-size: .875rem; }
+    #message-error:not(:empty) { display: block; margin: -.25rem 0 .75rem; }
+    #result { white-space: pre-wrap; color: #000; }
   </style>
 </head>
 <body>
   <h1>Входящие заявки</h1>
   <form>
     <label for="message">Текст заявки</label>
-    <textarea id="message" rows="4"></textarea>
+    <textarea id="message" rows="4" aria-describedby="message-error"></textarea>
+    <small id="message-error" role="alert"></small>
     <button type="submit">Разобрать заявку</button>
   </form>
   <pre id="result" aria-live="polite"></pre>
@@ -23,6 +26,7 @@
     const form = document.querySelector("form");
     const result = document.querySelector("#result");
     const message = document.querySelector("#message");
+    const error = document.querySelector("#message-error");
     const topics = { delivery: "Доставка", pricing: "Стоимость", other: "Другое" };
     const manualReview = "Разберите заявку вручную. Черновик недоступен.";
     let revision = 0;
@@ -30,6 +34,10 @@
     message.addEventListener("input", () => {
       revision++;
       result.textContent = "";
+      if (message.value.trim()) {
+        error.textContent = "";
+        message.removeAttribute("aria-invalid");
+      }
     });
 
     form.addEventListener("submit", async (event) => {
@@ -37,7 +45,9 @@
       const current = ++revision;
       const text = message.value.trim();
       if (!text) {
-        result.textContent = "Введите текст заявки.";
+        result.textContent = "";
+        error.textContent = "Введите текст заявки.";
+        message.setAttribute("aria-invalid", "true");
         message.focus();
         return;
       }
@@ -49,6 +59,7 @@
           body: JSON.stringify({ text }),
         });
         const data = await reply.json();
+        // Игнорируем ответ, если текст уже изменили или отправили новую заявку.
         if (current !== revision) return;
         if (reply.status === 400 && data.status === "invalid_input") {
           result.textContent = "Введите текст заявки.";
